@@ -23,7 +23,7 @@ while (linha != null && linha.Trim() != "")
         case "IJ":
             saida = ComandosDeJogadores.IniciarJogo(sessao, args);
             break;
-        // CM, DM, TR, DJ, TT, DS, TJ -> a cargo dos colegas
+        // CM, DM, TR, DJ, TT, DS, TJ 
         default:
             saida = "Instrução inválida.";
             break;

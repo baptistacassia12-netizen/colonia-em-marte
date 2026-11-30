@@ -1,18 +1,36 @@
-  namespace ColoniaEmMarte;
+namespace ColoniaEmMarte;
 
 public class RegistoDeJogadores
 {
-    private readonly Dictionary<string, Jogador> _jogadores = new(StringComparer.Ordinal);
+    private List<Jogador> _jogadores = new List<Jogador>();
 
-    public int Total => _jogadores.Count;
+    //  Numero de jogadores registados
+    public int Total
+    {
+        get { return _jogadores.Count; }
+    }
 
-    public bool Existe(string nome) => _jogadores.ContainsKey(nome);
+    // devolve o jogador com este nome ou null se não existir
+    public Jogador? Obter(string nome)
+    {
+        for (int i = 0; i < _jogadores.Count; i++)
+        {
+            if (_jogadores[i].Nome == nome)
+            {
+                return _jogadores[i];
+            }
+        }
 
-  
-    public Jogador? Obter(string nome) =>
-        _jogadores.TryGetValue(nome, out Jogador? jogador) ? jogador : null;
+        return null;
+    }
 
+    // indica se já existe um jogador com este nome
+    public bool Existe(string nome)
+    {
+        return Obter(nome) != null;
+    }
 
+    // regista um jogador. Devolve false se o nome já existe 
     public bool Registar(string nome)
     {
         if (Existe(nome))
@@ -20,26 +38,36 @@ public class RegistoDeJogadores
             return false;
         }
 
-        _jogadores.Add(nome, new Jogador(nome));
+        _jogadores.Add(new Jogador(nome));
         return true;
     }
 
-
     public List<Jogador> ListarOrdenados()
     {
-        List<Jogador> lista = _jogadores.Values.ToList();
-        lista.Sort(CompararParaListagem);
+        List<Jogador> lista = new List<Jogador>(_jogadores);
+
+        for (int i = 0; i < lista.Count - 1; i++)
+        {
+            for (int j = 0; j < lista.Count - 1 - i; j++)
+            {
+                if (DeveVirAntes(lista[j + 1], lista[j]))
+                {
+                    Jogador auxiliar = lista[j];
+                    lista[j] = lista[j + 1];
+                    lista[j + 1] = auxiliar;
+                }
+            }
+        }
+
         return lista;
     }
-
-
-    public void RegistarResultado(
-        IEnumerable<Jogador> participantes,
-        IReadOnlyCollection<Jogador> melhores,
-        bool houveEmpate)
+    
+    public void RegistarResultado(List<Jogador> participantes, List<Jogador> melhores, bool houveEmpate)
     {
-        foreach (Jogador participante in participantes)
+        for (int i = 0; i < participantes.Count; i++)
         {
+            Jogador participante = participantes[i];
+
             if (!melhores.Contains(participante))
             {
                 participante.RegistarDerrota();
@@ -55,9 +83,14 @@ public class RegistoDeJogadores
         }
     }
 
-    private static int CompararParaListagem(Jogador a, Jogador b)
+    // indica se o jogador a deve aparecer antes do jogador b na listagem
+    private bool DeveVirAntes(Jogador a, Jogador b)
     {
-        int porVitorias = b.Vitorias.CompareTo(a.Vitorias);
-        return porVitorias != 0 ? porVitorias : string.CompareOrdinal(a.Nome, b.Nome);
+        if (a.Vitorias != b.Vitorias)
+        {
+            return a.Vitorias > b.Vitorias;
+        }
+
+        return string.CompareOrdinal(a.Nome, b.Nome) < 0;
     }
 }

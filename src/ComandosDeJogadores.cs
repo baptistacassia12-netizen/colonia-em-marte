@@ -1,12 +1,10 @@
-using System.Text;
-
 namespace ColoniaEmMarte;
-
 
 public static class ComandosDeJogadores
 {
     private const string InstrucaoInvalida = "Instrução inválida.";
 
+    // RJ NomeJogador
     public static string RegistarJogador(SessaoDeJogo sessao, string[] args)
     {
         if (args.Length != 2)
@@ -14,11 +12,15 @@ public static class ComandosDeJogadores
             return InstrucaoInvalida;
         }
 
-        return sessao.Registo.Registar(args[1])
-            ? "Jogador registado com sucesso."
-            : "Jogador existente.";
+        if (sessao.Registo.Registar(args[1]))
+        {
+            return "Jogador registado com sucesso.";
+        }
+
+        return "Jogador existente.";
     }
 
+    // LJ - uma lista por jogador: Nome Jogos Vitorias Empates Derrotas 
     public static string ListarJogadores(SessaoDeJogo sessao, string[] args)
     {
         if (args.Length != 1)
@@ -31,20 +33,26 @@ public static class ComandosDeJogadores
             return "Sem jogadores registados.";
         }
 
-        var saida = new StringBuilder();
-        foreach (Jogador j in sessao.Registo.ListarOrdenados())
+        List<Jogador> jogadores = sessao.Registo.ListarOrdenados();
+        string saida = "";
+
+        for (int i = 0; i < jogadores.Count; i++)
         {
-            if (saida.Length > 0)
+            Jogador j = jogadores[i];
+
+            if (i > 0)
             {
-                saida.AppendLine();
+                saida = saida + Environment.NewLine;
             }
 
-            saida.Append($"{j.Nome} {j.NumeroDeJogos} {j.Vitorias} {j.Empates} {j.Derrotas}");
+            saida = saida + j.Nome + " " + j.NumeroDeJogos + " " + j.Vitorias
+                    + " " + j.Empates + " " + j.Derrotas;
         }
 
-        return saida.ToString();
+        return saida;
     }
 
+    // IJ 
     public static string IniciarJogo(SessaoDeJogo sessao, string[] args)
     {
         int numeroDeNomes = args.Length - 1;
@@ -53,25 +61,41 @@ public static class ComandosDeJogadores
             return InstrucaoInvalida;
         }
 
-        string[] nomes = args[1..];
-
         // Erros pela ordem do enunciado.
         if (sessao.JogoAtual != null)
         {
             return "Existe um jogo em curso.";
         }
 
-        if (nomes.Any(nome => !sessao.Registo.Existe(nome)))
+        for (int i = 1; i < args.Length; i++)
         {
-            return "Jogador inexistente.";
+            if (!sessao.Registo.Existe(args[i]))
+            {
+                return "Jogador inexistente.";
+            }
         }
 
-        if (nomes.Distinct(StringComparer.Ordinal).Count() != nomes.Length)
+        for (int i = 1; i < args.Length; i++)
         {
-            return "Jogador repetido.";
+            for (int j = i + 1; j < args.Length; j++)
+            {
+                if (args[i] == args[j])
+                {
+                    return "Jogador repetido.";
+                }
+            }
         }
 
-        List<Jogador> participantes = nomes.Select(n => sessao.Registo.Obter(n)!).ToList();
+        List<Jogador> participantes = new List<Jogador>();
+        for (int i = 1; i < args.Length; i++)
+        {
+            Jogador? jogador = sessao.Registo.Obter(args[i]);
+            if (jogador != null)
+            {
+                participantes.Add(jogador);
+            }
+        }
+
         sessao.JogoAtual = new Jogo(participantes);
         return "Jogo iniciado com sucesso.";
     }
