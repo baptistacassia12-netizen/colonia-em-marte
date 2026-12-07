@@ -1,9 +1,11 @@
-namespace ColoniaEmMarte;
+namespace ColoniaEmMarte.Models;
 
+
+//Estado global partilhado por todos os comandos: registo de jogadores 
 
 public class SessaoDeJogo
 {
-   private RegistoDeJogadores _registo = new RegistoDeJogadores();
+    private RegistoDeJogadores _registo = new RegistoDeJogadores();
     private Jogo? _jogoAtual = null;
 
     public RegistoDeJogadores Registo
@@ -11,7 +13,7 @@ public class SessaoDeJogo
         get { return _registo; }
     }
 
-    // jogo em curso
+    //Jogo em curso. Pôr a null quando o jogo termina.</summary>
     public Jogo? JogoAtual
     {
         get { return _jogoAtual; }

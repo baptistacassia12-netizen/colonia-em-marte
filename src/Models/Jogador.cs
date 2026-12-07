@@ -1,4 +1,7 @@
-namespace ColoniaEmMarte;
+namespace ColoniaEmMarte.Models;
+
+
+// Jogador registado no sistema. Guarda a identidade e o historial acumulado
 
 public class Jogador
 {
@@ -15,31 +18,31 @@ public class Jogador
         _derrotas = 0;
     }
 
-    // Nome único do jogador 
+    // Nome único do jogador (distingue maiúsculas de minúsculas)
     public string Nome
     {
         get { return _nome; }
     }
 
-    // Jogos terminados que o jogador já venceu
+    // Jogos terminados que o jogador venceu
     public int Vitorias
     {
         get { return _vitorias; }
     }
 
-    // Jogos terminados que o jogador empatou 
+    // Jogos terminados que o jogador empatou
     public int Empates
     {
         get { return _empates; }
     }
 
-    // Jogos terminados que o jogador perdeu 
+    // Jogos terminados que o jogador perdeu (inclui desistências)
     public int Derrotas
     {
         get { return _derrotas; }
     }
 
-    // Total de jogos terminados em que o jogador participou 
+    // Total de jogos terminados em que o jogador participou
     public int NumeroDeJogos
     {
         get { return _vitorias + _empates + _derrotas; }

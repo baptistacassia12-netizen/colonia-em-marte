@@ -1,16 +1,19 @@
-namespace ColoniaEmMarte;
+namespace ColoniaEmMarte.Models;
+
+
+// Todos os jogadores registados e respetivo historial.
 
 public class RegistoDeJogadores
 {
     private List<Jogador> _jogadores = new List<Jogador>();
 
-    //  Numero de jogadores registados
+    // Número de jogadores registados
     public int Total
     {
         get { return _jogadores.Count; }
     }
 
-    // devolve o jogador com este nome ou null se não existir
+    // Devolve o jogador com este nome, ou null se não existir
     public Jogador? Obter(string nome)
     {
         for (int i = 0; i < _jogadores.Count; i++)
@@ -24,13 +27,13 @@ public class RegistoDeJogadores
         return null;
     }
 
-    // indica se já existe um jogador com este nome
+    // Indica se já existe um jogador com este nome
     public bool Existe(string nome)
     {
         return Obter(nome) != null;
     }
 
-    // regista um jogador. Devolve false se o nome já existe 
+    // Regista um jogador. Devolve false se o nome já existia
     public bool Registar(string nome)
     {
         if (Existe(nome))
@@ -42,6 +45,9 @@ public class RegistoDeJogadores
         return true;
     }
 
+   
+    // Devolve uma cópia da lista ordenada por vitórias (decrescente) e, em
+   
     public List<Jogador> ListarOrdenados()
     {
         List<Jogador> lista = new List<Jogador>(_jogadores);
@@ -61,7 +67,10 @@ public class RegistoDeJogadores
 
         return lista;
     }
-    
+
+  
+    // Atualiza o historial de todos os participantes de um jogo terminado
+  
     public void RegistarResultado(List<Jogador> participantes, List<Jogador> melhores, bool houveEmpate)
     {
         for (int i = 0; i < participantes.Count; i++)
@@ -83,7 +92,7 @@ public class RegistoDeJogadores
         }
     }
 
-    // indica se o jogador a deve aparecer antes do jogador b na listagem
+    // Indica se o jogador a deve aparecer antes do jogador b na listagem
     private bool DeveVirAntes(Jogador a, Jogador b)
     {
         if (a.Vitorias != b.Vitorias)
